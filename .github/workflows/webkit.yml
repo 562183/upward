@@ -1,0 +1,26 @@
+name: webkit-check
+on:
+  push:
+    branches: [webkit-test]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1.49.1
+      - run: npx playwright install --with-deps webkit chromium
+      - run: node tests/webkit-check.mjs || true
+      - name: Publish results
+        run: |
+          git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git checkout --orphan webkit-results
+          git rm -rf --cached . >/dev/null
+          mkdir -p out && cp -r results/* out/ 2>/dev/null || true
+          git add -f out
+          git commit -m "webkit results $GITHUB_RUN_ID"
+          git push -f origin webkit-results
