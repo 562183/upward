@@ -97,13 +97,13 @@ async function elev([lon, lat]) {
 }
 
 // --- Overpass ---
-const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-const T0 = Date.now(), BUDGET = 9 * 60 * 1000; // stop asking Overpass after 9 minutes in total
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const T0 = Date.now(), BUDGET = 11 * 60 * 1000; // stop asking Overpass after 9 minutes in total
 async function overpass(q) {
   for (const u of OVERPASS) {
     if (Date.now() - T0 > BUDGET) { console.warn('  overpass budget used up'); return null; }
     try {
-      const r = await fetchT(u, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) }, 75000);
+      const r = await fetchT(u, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) }, 100000);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return (await r.json()).elements;
     } catch (e) { console.warn('  overpass', u, e.message); await sleep(2000); }
@@ -158,7 +158,7 @@ async function build(t) {
   // huts, hostels, campsites and villages within ~1.5 km of the route
   let s = 90, w = 180, nn = -90, e = -180; for (const [x, y] of line) { s = Math.min(s, y); nn = Math.max(nn, y); w = Math.min(w, x); e = Math.max(e, x); }
   const bb = [s - 0.02, w - 0.02, nn + 0.02, e + 0.02].map(v => v.toFixed(4)).join(',');
-  const q = `[out:json][timeout:70];(nwr["tourism"~"^(alpine_hut|wilderness_hut|hostel|guest_house|hotel|motel|camp_site|chalet)$"]["name"](${bb});node["place"~"^(town|village|hamlet)$"]["name"](${bb}););out center tags;`;
+  const q = `[out:json][timeout:95];(nwr["tourism"~"^(alpine_hut|wilderness_hut|hostel|guest_house|hotel|motel|camp_site|chalet)$"]["name"](${bb});node["place"~"^(town|village|hamlet)$"]["name"](${bb}););out center tags;`;
   const els = await overpass(q);
   const nearest = p => { let bd = 1e12, bi = 0; for (let i = 0; i < out.length; i += 1) { const dd = hav(p, out[i]); if (dd < bd) { bd = dd; bi = i; } } return [bi, bd]; };
   let huts = null, places = null;
@@ -192,10 +192,18 @@ async function build(t) {
 }
 
 await fs.mkdir(path.join(OUT, 'trails'), { recursive: true });
+const LIVE = process.env.URL || 'https://upward-hikes.netlify.app';
+const REFRESH = process.env.REFRESH_DATA === '1';
 const index = [];
 for (const t of TRAILS) {
   const file = path.join(OUT, 'trails', t.id + '.json');
-  let old = null; try { old = JSON.parse(await fs.readFile(file, 'utf8')); } catch {}
+  let old = null;
+  try { old = JSON.parse(await fs.readFile(file, 'utf8')); } catch {}
+  if (!old) { try { const r = await fetchT(`${LIVE}/data/trails/${t.id}.json`, {}, 20000); if (r.ok) old = await r.json(); } catch {} }
+  if (old && old.rel !== t.rel) old = null;
+  if (old && !REFRESH && old.huts?.length) {
+    await fs.writeFile(file, JSON.stringify(old)); index.push(summary(old)); console.log('▸', t.id, 'reused published data'); continue;
+  }
   try {
     const data = await build(t);
     if (!data.huts && old?.huts) { data.huts = old.huts; data.places = old.places; }
@@ -205,7 +213,7 @@ for (const t of TRAILS) {
     index.push(summary(data));
   } catch (e) {
     console.warn('  ✗', t.id, e.message);
-    if (old) index.push(summary(old));
+    if (old) { await fs.writeFile(file, JSON.stringify(old)); index.push(summary(old)); }
   }
   await sleep(1500);
 }

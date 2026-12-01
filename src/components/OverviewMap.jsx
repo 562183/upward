@@ -14,6 +14,7 @@ export default function OverviewMap({ trails, idx, onPick }) {
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
     const feats = trails.filter(t => idx[t.id]).map(t => ({ type: 'Feature', properties: { id: t.id }, geometry: { type: 'LineString', coordinates: idx[t.id].thumbPts } }));
     m.on('load', () => {
+      m.resize();
       m.addSource('t', { type: 'geojson', data: { type: 'FeatureCollection', features: feats } });
       m.addLayer({ id: 't', type: 'line', source: 't', paint: { 'line-color': '#215d00', 'line-width': 3 } });
     });
