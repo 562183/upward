@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Upward · Free multi-day hike planner</title>
+  <meta name="description" content="Plan multi-day hikes day by day: real routes, elevation per stage, beds along the way, weather and gear lists. Free." />
+  <meta name="theme-color" content="#215d00" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,400&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="root"></div>
+  <!-- Static copies so Netlify Forms detects these forms at deploy time -->
+  <form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="name"><input name="email"><select name="topic"></select><textarea name="message"></textarea></form>
+  <form name="host" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="property"><input name="trail"><input name="type"><input name="email"><input name="website"><input name="beds"><textarea name="notes"></textarea></form>
+  <form name="trail-request" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="trail"><input name="email"></form>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
