@@ -1,0 +1,34 @@
+
+=== webkit /: responsive in 11ms, scrollY=0, height=7548, nodes=1310
+   [info] Successfully preconnected to https://fonts.gstatic.com/
+   [info] Successfully preconnected to https://fonts.googleapis.com/
+
+=== webkit /trails: responsive in 23ms, scrollY=0, height=3590, nodes=615
+   [info] Successfully preconnected to https://fonts.gstatic.com/
+   [info] Successfully preconnected to https://fonts.googleapis.com/
+
+=== webkit /planner/tmb?days=10: responsive in 10ms, scrollY=0, height=801, nodes=321
+   [info] Successfully preconnected to https://fonts.gstatic.com/
+   [info] Successfully preconnected to https://fonts.googleapis.com/
+
+=== webkit /gear: responsive in 12ms, scrollY=0, height=2982, nodes=553
+   [info] Successfully preconnected to https://fonts.googleapis.com/
+   [info] Successfully preconnected to https://fonts.gstatic.com/
+
+=== webkit /about: responsive in 5ms, scrollY=0, height=1555, nodes=159
+   [info] Successfully preconnected to https://fonts.googleapis.com/
+   [info] Successfully preconnected to https://fonts.gstatic.com/
+
+=== chromium /: responsive in 29ms, scrollY=0, height=7528, nodes=1310
+
+=== chromium /trails: responsive in 8ms, scrollY=0, height=3590, nodes=615
+   [warning] [.WebGL-0x13400845600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+   [warning] [.WebGL-0x13400845600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+   [warning] [.WebGL-0x13400845600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+   [warning] [.WebGL-0x13400845600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+
+=== chromium /planner/tmb?days=10: responsive in 7ms, scrollY=0, height=801, nodes=321
+
+=== chromium /gear: responsive in 7ms, scrollY=0, height=2974, nodes=553
+
+=== chromium /about: responsive in 16ms, scrollY=0, height=1555, nodes=159
