@@ -187,7 +187,7 @@ td.r, th.r { text-align: right; }
 @media (max-width: 900px) {
   .planner { grid-template-columns: 1fr; height: auto; }
   .pl-side { border-right: 0; }
-  .pl-main { grid-template-rows: 60vh 180px; }
+  .pl-main { grid-template-rows: 52vh 150px; order: -1; }
   .pl-days { overflow: visible; padding-bottom: 24px; }
 }
 

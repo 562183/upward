@@ -68,3 +68,8 @@ returns setof public.plans language sql security definer set search_path = publi
   select * from plans where share_id = sid and is_public = true limit 1;
 $$;
 grant execute on function public.get_shared_plan(text) to anon, authenticated;
+
+-- Data API access for signed-in users (row level security above still limits rows)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.plans, public.plan_members, public.gear_lists to authenticated;
+grant execute on function public.is_plan_member(uuid, boolean), public.is_plan_owner(uuid) to authenticated;
