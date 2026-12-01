@@ -5,8 +5,16 @@ import { dayColor, fmtN } from '../lib/geo.js';
 export default function Profile({ v, st, selected = -1, hoverIdx = null, onHover, onSelect, compact = false }) {
   const box = useRef(null); const [W, setW] = useState(600); const [H, setH] = useState(180);
   useEffect(() => {
-    const ro = new ResizeObserver(([e]) => { setW(e.contentRect.width); setH(e.contentRect.height); });
-    ro.observe(box.current); return () => ro.disconnect();
+    let raf = 0, n = 0;
+    const ro = new ResizeObserver(([e]) => {
+      const w = Math.round(e.contentRect.width), h = Math.round(e.contentRect.height);
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        window.__crumb?.(`profile resize ${w}x${h} #${++n}`);
+        setW(o => Math.abs(o - w) > 1 ? w : o); setH(o => Math.abs(o - h) > 1 ? h : o);
+      });
+    });
+    ro.observe(box.current); return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, []);
   const pl = compact || W < 520 ? 8 : 44, pr = 8, pt = 10, pb = compact ? 6 : 22;
   const g = useMemo(() => {

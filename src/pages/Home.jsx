@@ -26,6 +26,7 @@ export function TrailCard({ t, s, i = 0, to, cta = 'See the trail' }) {
 }
 
 function HeroDemo() {
+  window.__crumb?.('render HeroDemo');
   const [d] = useTrail('tmb');
   const v = useMemo(() => d && view(d), [d]);
   const plan = useMemo(() => v && suggestCuts(v, 10), [v]);
@@ -85,6 +86,7 @@ function PhoneApp({ v }) {
 }
 
 export default function Home() {
+  window.__crumb?.('render Home');
   const [idx] = useIndex();
   const car = useRef(null);
   const [tmb] = useTrail('tmb');

@@ -19,22 +19,20 @@
   <form name="client-report" data-netlify="true" hidden><input name="kind"><textarea name="detail"></textarea></form>
   <form name="trail-request" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="trail"><input name="email"></form>
   <script>
-    // Temporary diagnostics: reports script errors and a scroll check to Netlify Forms (form "client-report").
+    // Temporary diagnostics (remove once Safari is confirmed): a Web Worker watchdog reports to
+    // Netlify Forms ("client-report") if the page's main thread stops responding, with the last steps taken.
     (function () {
-      var sent = 0;
-      function report(kind, detail) {
-        if (sent++ > 5) return;
-        try { fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ 'form-name': 'client-report', kind: kind, detail: String(detail).slice(0, 3000) + '\nUA: ' + navigator.userAgent + '\nURL: ' + location.href }).toString() }); } catch (e) {}
-      }
-      addEventListener('error', function (e) { report('error', (e.message || e.type) + ' @ ' + (e.filename || '') + ':' + (e.lineno || '') + '\n' + (e.error && e.error.stack || '')); });
-      addEventListener('unhandledrejection', function (e) { report('rejection', (e.reason && (e.reason.stack || e.reason.message)) || e.reason); });
-      if (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent)) {
-        setTimeout(function () {
-          var d = document.documentElement, b = document.body, st = function (el) { var c = getComputedStyle(el); return c.overflowX + '/' + c.overflowY + ' h=' + c.height; };
-          var top = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-          report('safari-check', 'scrollHeight=' + d.scrollHeight + ' innerHeight=' + innerHeight + ' scrollY=' + scrollY + '\nhtml ' + st(d) + '\nbody ' + st(b) + '\nroot children=' + (document.getElementById('root') || {}).childElementCount + '\ncenter=' + (top ? top.tagName + '.' + top.className : 'none'));
-        }, 4000);
-      }
+      try {
+        var src = "var crumbs=[],last=Date.now(),sent=0,ua='';onmessage=function(e){var d=e.data;if(d.t==='hb')last=Date.now();else if(d.t==='ua')ua=d.s;else{crumbs.push(Math.round(performance.now())+'ms '+d.s);if(crumbs.length>40)crumbs.shift();if(d.t==='now')post(d.s)}};function post(kind){if(sent++>3)return;fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({'form-name':'client-report',kind:kind,detail:ua+'\\n'+crumbs.join('\\n')}).toString()})}setInterval(function(){if(Date.now()-last>4000&&!self.hung){self.hung=1;post('HUNG')}},1000);";
+        var w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+        w.postMessage({ t: 'ua', s: navigator.userAgent + ' | ' + location.href + ' | ' + innerWidth + 'x' + innerHeight + ' dpr' + devicePixelRatio });
+        window.__crumb = function (s) { w.postMessage({ t: 'c', s: String(s).slice(0, 300) }); };
+        setInterval(function () { w.postMessage({ t: 'hb' }); }, 500);
+        addEventListener('error', function (e) { __crumb('ERROR ' + e.message + ' @' + e.filename + ':' + e.lineno); w.postMessage({ t: 'now', s: 'error' }); });
+        addEventListener('unhandledrejection', function (e) { __crumb('REJECT ' + (e.reason && (e.reason.message || e.reason))); });
+        __crumb('boot');
+        if (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent)) setTimeout(function () { __crumb('alive at 8s, scrollH=' + document.documentElement.scrollHeight); w.postMessage({ t: 'now', s: 'safari-ok' }); }, 8000);
+      } catch (e) {}
     })();
   </script>
   <script type="module" src="/src/main.jsx"></script>
