@@ -10,7 +10,10 @@
 }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
-body { margin: 0; font: 16px/1.6 var(--font); color: var(--ink); background: #fff; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+body { margin: 0; font: 16px/1.6 var(--font); color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
+/* clip sideways overflow on the app root, not body: Safari propagates body overflow to the viewport and can lock scrolling */
+#root { overflow-x: clip; }
+@supports not (overflow: clip) { #root { overflow-x: hidden; } }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
@@ -75,7 +78,7 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
 .daystripe { display: flex; gap: 3px; } .daystripe i { flex: 1; height: 6px; border-radius: 3px; }
 
 /* nav */
-.nav { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.85); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+.nav { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.85); -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid transparent; transition: border-color .2s; }
 .nav.scrolled { border-color: var(--line); }
 .nav .wrap { display: flex; align-items: center; gap: 28px; height: 68px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; text-decoration: none; color: var(--ink); }

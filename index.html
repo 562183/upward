@@ -16,7 +16,27 @@
   <!-- Static copies so Netlify Forms detects these forms at deploy time -->
   <form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="name"><input name="email"><select name="topic"></select><textarea name="message"></textarea></form>
   <form name="host" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="property"><input name="trail"><input name="type"><input name="email"><input name="website"><input name="beds"><textarea name="notes"></textarea></form>
+  <form name="client-report" data-netlify="true" hidden><input name="kind"><textarea name="detail"></textarea></form>
   <form name="trail-request" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="trail"><input name="email"></form>
+  <script>
+    // Temporary diagnostics: reports script errors and a scroll check to Netlify Forms (form "client-report").
+    (function () {
+      var sent = 0;
+      function report(kind, detail) {
+        if (sent++ > 5) return;
+        try { fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ 'form-name': 'client-report', kind: kind, detail: String(detail).slice(0, 3000) + '\nUA: ' + navigator.userAgent + '\nURL: ' + location.href }).toString() }); } catch (e) {}
+      }
+      addEventListener('error', function (e) { report('error', (e.message || e.type) + ' @ ' + (e.filename || '') + ':' + (e.lineno || '') + '\n' + (e.error && e.error.stack || '')); });
+      addEventListener('unhandledrejection', function (e) { report('rejection', (e.reason && (e.reason.stack || e.reason.message)) || e.reason); });
+      if (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent)) {
+        setTimeout(function () {
+          var d = document.documentElement, b = document.body, st = function (el) { var c = getComputedStyle(el); return c.overflowX + '/' + c.overflowY + ' h=' + c.height; };
+          var top = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+          report('safari-check', 'scrollHeight=' + d.scrollHeight + ' innerHeight=' + innerHeight + ' scrollY=' + scrollY + '\nhtml ' + st(d) + '\nbody ' + st(b) + '\nroot children=' + (document.getElementById('root') || {}).childElementCount + '\ncenter=' + (top ? top.tagName + '.' + top.className : 'none'));
+        }, 4000);
+      }
+    })();
+  </script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
